@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SALTLINE — the sea left, the ships stayed</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; background:#17252e; overflow:hidden; }
+  #game { display:block; width:100vw; height:100vh; cursor:crosshair; }
+  #fallback { color:#ffe9bd; font-family:Georgia,serif; padding:24px; display:none; }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="SALTLINE open world game: cross the dry harbor on foot or by sail-skiff, climb nine ship-districts, light seven lighthouses before the ghost tide rewrites every road"></canvas>
+<div id="fallback">SALTLINE needs JavaScript and a desktop keyboard: WASD walk, E interact, Shift sprint, M map.</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
