@@ -52,7 +52,7 @@ export function drawRoute(ctx, state, project) {
   const [x1, y1] = project(state.player.x, state.player.y);
   const [x2, y2] = project(state.objective.x, state.objective.y);
   ctx.save();
-  ctx.strokeStyle = "rgba(255,209,102,0.98)"; ctx.lineWidth = 5;
+  ctx.strokeStyle = "rgba(255,209,102,0.98)"; ctx.lineWidth = 8;
   ctx.setLineDash([2, 9]); ctx.lineCap = "round";
   ctx.lineDashOffset = -(performance.now() / 60) % 11;
   ctx.beginPath(); ctx.moveTo(x1, y1);
@@ -90,7 +90,7 @@ export function drawFullMap(ctx, state, W, H) {
   if (state.tide.phase !== "coming") {
     ctx.fillStyle = "rgba(56,189,248,0.4)";
     ctx.fillRect(mx, my, Math.max(0, state.tide.floodX * sx), mh);
-    ctx.fillStyle = "#0284c7"; ctx.fillRect(mx + state.tide.wallX * sx - 3, my, 6, mh);
+    ctx.fillStyle = "#0284c7"; ctx.fillRect(mx + state.tide.wallX * sx - 5, my, 10, mh);
     ctx.fillStyle = "#075985"; ctx.font = "700 15px Georgia,serif";
     ctx.fillText("GHOST TIDE →", mx + state.tide.wallX * sx + 10, my + 26);
   }
@@ -116,10 +116,8 @@ export function drawFullMap(ctx, state, W, H) {
     ctx.fillStyle = "rgba(255,247,214,0.95)";
     ctx.beginPath(); ctx.moveTo(2, -hw * 2.05); ctx.quadraticCurveTo(hl * 0.42, -hw * 1.1, 3, -hw * 0.25); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = "#17303f"; ctx.font = "700 17px Georgia,serif"; ctx.textAlign = "center";
-    ctx.fillText(`${d.id}. ${d.name}`, mx + d.x * sx, my + d.y * sy - d.wid * sy / 2 - 8);
-    ctx.font = "italic 12px Georgia,serif"; ctx.fillStyle = "#7a4a2b";
-    ctx.fillText(d.trade, mx + d.x * sx, my + d.y * sy + d.wid * sy / 2 + 18);
+    ctx.fillStyle = "#17303f"; ctx.font = "700 20px Georgia,serif"; ctx.textAlign = "center";
+    ctx.fillText(`${d.id}. ${d.name}`, mx + d.x * sx, my + d.y * sy - d.wid * sy / 2 - 10);
   }
   drawRoute(ctx, state, (wx, wy) => [mx + wx * sx, my + wy * sy]);
   for (const l of SEVEN_LIGHTHOUSES) {
@@ -130,8 +128,6 @@ export function drawFullMap(ctx, state, W, H) {
     ctx.beginPath(); ctx.arc(lx, ly, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#17303f"; ctx.font = "700 13px Georgia,serif"; ctx.textAlign = "center";
     ctx.fillText(lit ? "★" : "☆", lx, ly + 5);
-    ctx.font = "700 12px Georgia,serif";
-    ctx.fillText(l.name.replace(" Light", ""), lx, ly - 18);
   }
   ctx.save(); ctx.translate(mx + state.player.x * sx, my + state.player.y * sy);
   ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3;

@@ -7,6 +7,8 @@ import { SALT_ROADS } from "./world-data.js";
 
 export function drawHud(ctx, state, W, H) {
   if (state.mapOpen) { drawFullMap(ctx, { ...state, roads: SALT_ROADS }, W, H); return; }
+  // Minimal HUD (H toggles): one thin caption bar, the harbor fills the frame.
+  if (state.hudMinimal) { drawMinimalHud(ctx, state, W, H); return; }
   // One slim top bar: the world is the picture, the HUD is a caption.
   panel(ctx, 12, 10, W - 24, 54);
   ctx.textAlign = "left";
@@ -46,6 +48,23 @@ export function drawHud(ctx, state, W, H) {
   drawMinimap(ctx, state, W - 262, H - 186, 244, 168);
   if (state.prompt && !state.quest.dialogue) drawPrompt(ctx, state.prompt, W, H);
   if (state.quest.message && performance.now() < state.quest.messageUntil) drawToast(ctx, state.quest.message, W);
+  if (state.quest.dialogue) drawDialogue(ctx, state.quest.dialogue, W, H);
+  if (state.titleOpen) drawTitle(ctx, W, H);
+  if (state.quest.finished) drawVictory(ctx, state, W, H);
+  if (state.paused) drawPaused(ctx, W, H);
+}
+
+// The one-line caption: name, current task, lights — nothing else eats the
+// photograph. Prompts and dialogue still appear; H brings the full HUD back.
+function drawMinimalHud(ctx, state, W, H) {
+  panel(ctx, 12, 10, W - 24, 42);
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#ffd166"; ctx.font = "700 26px Georgia,serif";
+  ctx.fillText("SALTLINE", 28, 40);
+  ctx.fillStyle = "#fff7d6"; ctx.font = "700 17px Georgia,serif";
+  ctx.fillText(`⚑ ${questTrackerText(state.quest, state.next)}`, 200, 38);
+  ctx.textAlign = "right";
+  ctx.fillText(`★ ${state.quest.lit.size}/7   ◉ ${state.quest.pearls}/36`, W - 28, 38);
   if (state.quest.dialogue) drawDialogue(ctx, state.quest.dialogue, W, H);
   if (state.titleOpen) drawTitle(ctx, W, H);
   if (state.quest.finished) drawVictory(ctx, state, W, H);
@@ -100,12 +119,12 @@ function drawToast(ctx, message, W) {
 }
 
 function drawDialogue(ctx, dialogue, W, H) {
-  panel(ctx, 140, H - 246, 660, 96);
+  panel(ctx, 140, H - 150, 620, 78);
   ctx.textAlign = "left";
-  ctx.fillStyle = "#ffd166"; ctx.font = "700 21px Georgia,serif";
-  ctx.fillText(dialogue.name, 168, H - 212);
-  ctx.fillStyle = "#fff7d6"; ctx.font = "italic 19px Georgia,serif";
-  wrapText(ctx, `“${dialogue.line}”`, 168, H - 184, 604, 24);
+  ctx.fillStyle = "#ffd166"; ctx.font = "700 19px Georgia,serif";
+  ctx.fillText(dialogue.name, 166, H - 120);
+  ctx.fillStyle = "#fff7d6"; ctx.font = "italic 17px Georgia,serif";
+  wrapText(ctx, `“${dialogue.line}”`, 166, H - 96, 568, 21);
 }
 
 function wrapText(ctx, text, x, y, maxW, lineH) {
@@ -133,7 +152,7 @@ function drawTitle(ctx, W, H) {
     "Light seven lighthouses — each one turns the wind —",
     "and stay ahead of the ghost tide that rewrites every road.",
     "",
-    "WASD walk · Shift sprint · E interact · M harbor chart · wheel zoom",
+    "WASD walk · Shift sprint · E interact · M chart · H minimal HUD · wheel zoom",
   ];
   lines.forEach((line, i) => ctx.fillText(line, W / 2, H / 2 - 26 + i * 34));
   ctx.fillStyle = "#ffd166"; ctx.font = "700 28px Georgia,serif";

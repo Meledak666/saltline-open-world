@@ -37,7 +37,7 @@ let cachedGround = null, cachedGolden = null;
 function drawSaltFlats(ctx, state, W, H, P) {
   if (!cachedGround || cachedGround.h !== H) {
     const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, "#e9c48f"); grad.addColorStop(0.45, "#dfb877"); grad.addColorStop(1, "#c99e5f");
+    grad.addColorStop(0, "#f4e7c8"); grad.addColorStop(0.45, "#ecd9ae"); grad.addColorStop(1, "#dec08c");
     cachedGround = { h: H, grad };
   }
   ctx.fillStyle = cachedGround.grad; ctx.fillRect(0, 0, W, H);
@@ -95,9 +95,9 @@ function drawGhostWater(ctx, state, W, H, P) {
   const [fx] = P(state.tide.floodX, state.camera.y);
   const [bx] = P(state.tide.floodX - 1900, state.camera.y);
   const grad = ctx.createLinearGradient(bx, 0, fx, 0);
-  grad.addColorStop(0, "rgba(56,189,248,0)");
-  grad.addColorStop(0.75, "rgba(2,132,199,0.42)");
-  grad.addColorStop(1, "rgba(34,211,238,0.62)");
+  grad.addColorStop(0, "rgba(8,74,140,0)");
+  grad.addColorStop(0.55, "rgba(3,90,160,0.62)");
+  grad.addColorStop(1, "rgba(6,140,200,0.82)");
   ctx.fillStyle = grad;
   ctx.fillRect(Math.max(0, bx), 0, Math.min(W, fx) - Math.max(0, bx), H);
   ctx.strokeStyle = "rgba(207,250,254,0.5)"; ctx.lineWidth = 2;
@@ -355,7 +355,7 @@ function drawHarborFolk(ctx, state, n, P, z) {
   if (x < -60 || y < -90 || x > innerWidth + 60 || y > innerHeight + 60) return;
   const bob = Math.sin(performance.now() / 560 + n.x) * 2.4 * z;
   drawFigure(ctx, x, y + bob, z * 0.92, n.color, "#f2c99a", 1, 0, false);
-  if (Math.hypot(state.player.x - n.x, state.player.y - n.y) < 340) {
+  if (Math.hypot(state.player.x - n.x, state.player.y - n.y) < 215) {
     ctx.font = `700 ${Math.max(11, 20 * z)}px Georgia,serif`; ctx.textAlign = "center";
     ctx.strokeStyle = "rgba(20,14,10,0.85)"; ctx.lineWidth = 3.6;
     ctx.strokeText(n.name, x, y - 92 * z);
@@ -404,7 +404,7 @@ function drawRunner(ctx, state, P, z) {
     ctx.strokeStyle = "rgba(255,209,102,0.65)"; ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.ellipse(x, y + 6 * z, 40 * z, 12 * z, 0, 0, Math.PI * 2); ctx.stroke();
   }
-  drawFigure(ctx, x, y - bob, z * 1.18, "#0f766e", "#f2c99a", p.dir, p.walkPhase, true);
+  drawFigure(ctx, x, y - bob, z * 1.38, "#0f766e", "#f2c99a", p.dir, p.walkPhase, true);
 }
 
 // The sail-skiff: wheeled boat for the salt flats, full sail with the wind,
@@ -490,13 +490,14 @@ function drawGhostTideWall(ctx, state, W, H, P) {
   }
   ctx.strokeStyle = "rgba(207,250,254,0.85)"; ctx.lineWidth = 5; ctx.lineCap = "round";
   ctx.beginPath(); ctx.moveTo(topX + 10, -10); ctx.lineTo(botX + 10, H + 10); ctx.stroke();
-  ctx.save();
-  ctx.translate((topX + botX) / 2 - 70, H * 0.34); ctx.rotate(Math.atan2(H, botX - topX) - Math.PI / 2 + 0.0);
-  ctx.font = "700 30px Georgia,serif"; ctx.textAlign = "center";
-  ctx.strokeStyle = "rgba(8,47,73,0.9)"; ctx.lineWidth = 6;
-  ctx.strokeText("THE GHOST TIDE", 0, 0);
-  ctx.fillStyle = "#ecfeff"; ctx.fillText("THE GHOST TIDE", 0, 0);
-  ctx.restore();
+  // falling streaks inside the curtain: a wall of water, no label needed
+  ctx.strokeStyle = "rgba(224,242,254,0.4)"; ctx.lineWidth = 3;
+  for (let i = 0; i < 22; i++) {
+    const k = i / 21;
+    const ex = topX + (botX - topX) * k - 34 - (i % 4) * 30;
+    const ey = k * H + Math.sin(t * 1.6 + i * 2.3) * 26;
+    ctx.beginPath(); ctx.moveTo(ex, ey - 64); ctx.lineTo(ex - 18, ey + 64); ctx.stroke();
+  }
 }
 
 function drawObjectiveMarker(ctx, state, P, z) {

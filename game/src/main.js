@@ -30,7 +30,7 @@ const state = {
   cameraLock: false,
   input: { up: false, down: false, left: false, right: false, sprint: false },
   prompt: "", objective: null, next: null, heading: -Math.PI / 2,
-  mapOpen: false, titleOpen: true, paused: false,
+  mapOpen: false, titleOpen: true, paused: false, hudMinimal: false,
 };
 window.__SALTLINE__ = state;
 
@@ -44,6 +44,7 @@ addEventListener("keydown", (e) => {
   if (KEYMAP[e.code]) { state.input[KEYMAP[e.code]] = true; state.cameraLock = false; e.preventDefault(); }
   if (e.code === "Enter" && state.titleOpen) state.titleOpen = false;
   if (e.code === "KeyM") state.mapOpen = !state.mapOpen;
+  if (e.code === "KeyH") state.hudMinimal = !state.hudMinimal;
   if (e.code === "Escape") { if (state.mapOpen) state.mapOpen = false; else state.paused = !state.paused; }
   if (e.code === "KeyP") state.paused = !state.paused;
   if (e.code === "KeyR") restartHarbor();
@@ -168,35 +169,43 @@ function update(dt) {
 function applyShotMode() {
   const shot = new URLSearchParams(location.search).get("shot");
   if (!shot) return;
-  state.titleOpen = false; state.cameraLock = true;
+  state.titleOpen = false; state.cameraLock = true; state.hudMinimal = true;
   if (shot === "cover") {
-    state.player.x = 2480; state.player.y = 1580; state.player.dir = 1;
-    state.skiff.x = 2630; state.skiff.y = 1710; state.skiff.angle = -0.5; state.skiff.sailFull = 0.9;
+    // One punch: Hullmarket's hull fills the frame, the ghost tide floods in
+    // from the left under its ladder, the skiff floats on that water, and the
+    // runner stands big on the dry deck above it all.
+    state.player.x = 1680; state.player.y = 1520; state.player.dir = -1;
+    state.player.elevation = 52; state.player.targetElevation = 52;
+    state.player.onDeck = NINE_SHIP_DISTRICTS[0];
+    state.skiff.x = 920; state.skiff.y = 1700; state.skiff.angle = -0.45; state.skiff.sailFull = 1;
+    state.skiff.speed = 420;
     state.quest.lit = new Set([3, 4, 5, 1]); state.quest.pearls = 9;
-    state.tide.t = 200;
-    state.camera = { x: 2550, y: 1300, zoom: 0.5 };
+    state.tide.t = 191;
+    state.camera = { x: 1580, y: 1340, zoom: 0.85 };
   } else if (shot === "deck") {
-    state.player.x = 1300; state.player.y = 1560; state.player.elevation = 34; state.player.targetElevation = 52;
+    // Mid-climb on Hullmarket's rope ladder, deck town and Mara above.
+    state.player.x = 1394; state.player.y = 1659; state.player.elevation = 30; state.player.targetElevation = 52;
     state.player.onDeck = NINE_SHIP_DISTRICTS[0];
     state.skiff.x = 1900; state.skiff.y = 1900;
     state.quest.lit = new Set([3, 4]); state.quest.pearls = 11;
     state.quest.dialogue = { name: HARBOR_FOLK[0].name, line: HARBOR_FOLK[0].line };
     state.tide.t = 118;
-    state.camera = { x: 1450, y: 1400, zoom: 0.88 };
+    state.camera = { x: 1500, y: 1480, zoom: 0.95 };
   } else if (shot === "skiff") {
+    // Full sail on ghost-water, Gullspire's lit beam and hull behind.
     state.player.sailing = true;
-    state.skiff.x = 2520; state.skiff.y = 1500; state.skiff.angle = -0.52;
+    state.skiff.x = 2500; state.skiff.y = 1550; state.skiff.angle = -0.5;
     state.skiff.speed = 640; state.skiff.sailFull = 1;
-    state.player.x = 2520; state.player.y = 1494;
+    state.player.x = 2500; state.player.y = 1544;
     state.quest.lit = new Set([3, 4, 1]); state.quest.pearls = 14;
-    state.quest.windAngle = -0.52;
-    state.tide.t = 196;
-    state.camera = { x: 2580, y: 1500, zoom: 0.62 };
+    state.quest.windAngle = -0.5;
+    state.tide.t = 214;
+    state.camera = { x: 2750, y: 1300, zoom: 0.82 };
   } else if (shot === "map") {
     state.player.x = 2480; state.player.y = 1580;
     state.skiff.x = 2630; state.skiff.y = 1710;
     state.quest.lit = new Set([3, 4, 5, 1]); state.quest.pearls = 14;
-    state.tide.t = 206;
+    state.tide.t = 204;
     state.camera = { x: 2400, y: 1350, zoom: 0.48 };
     state.mapOpen = true;
   }
