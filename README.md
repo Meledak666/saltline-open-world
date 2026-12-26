@@ -35,7 +35,7 @@ is a decision, not a corridor.
   lighthouse, ring the bell
 - **M** — full harbor chart: nine named districts, seven lights, live tide
   line, your dotted route
-- **Mouse wheel** — zoom · **Esc/P** — pause · **R** — restart
+- **Mouse wheel** — zoom · **H** — minimal one-line HUD · **Esc/P** — pause · **R** — restart
 - Collect **36 salt pearls** glinting on the flats; talk to eight harbor
   folk for route lore and tide warnings.
 
